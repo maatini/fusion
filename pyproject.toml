@@ -1,0 +1,104 @@
+[project]
+name = "fusion"
+version = "0.1.0"
+description = "Intelligent model-agnostic routing + weighted ensemble workflow on top of LiteLLM + commandcode.ai"
+authors = [
+    { name = "Martin Richardt", email = "martin@richardt.name" },
+]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.12"
+
+dependencies = [
+    "litellm[proxy]>=1.60.0",
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "httpx>=0.28.0",
+    "structlog>=24.0.0",
+    "rich>=13.0.0",
+    "typer>=0.15.0",
+    "prisma>=0.15.0",
+]
+
+[project.optional-dependencies]
+core = [
+    # core is installable standalone (pip install fusion[core] or just pip install fusion)
+]
+
+advanced = [
+    "fusion[core]",
+    "mcp[cli]>=1.27,<2",
+]
+
+dev = [
+    "fusion[advanced]",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.25.0",
+    "pytest-cov>=6.0",
+    "pytest-mock>=3.14",
+    "mypy>=1.15",
+    "ruff>=0.9.0",
+    "pre-commit>=4.0",
+    "bandit>=1.8.0",
+]
+
+[project.scripts]
+fusion = "fusion.core.cli:main"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = ["tests/fixtures/"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "ANN", "ARG", "B", "C4", "SIM", "T20", "PT", "RUF", "ERA"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "D", "PT012", "SIM117"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_return_any = true
+exclude = ["tests/", "examples/"]
+
+[tool.bandit]
+exclude = ["tests", ".venv", ".devbox"]
+skips = ["B101", "B311"]
+
+[tool.coverage.run]
+source = ["src"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 55  # Raised after adding unit tests for Slices 5-7. Target 75+ by final.
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --cov=src/fusion --cov-report=term-missing --cov-report=html --cov-report=xml"
+markers = [
+    "integration: live API tests requiring credentials (skipped in CI)",
+    "core: tests for fusion core functionality",
+    "advanced: tests for fusion advanced features (requires fusion[advanced])",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fusion"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest-anyio>=0.0.0",
+]

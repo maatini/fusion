@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "fusion.fullname" . }}-litellm
+  labels:
+    {{- include "fusion.labels" . | nindent 4 }}
+    app.kubernetes.io/component: litellm
+spec:
+  replicas: {{ .Values.litellm.replicas }}
+  selector:
+    matchLabels:
+      {{- include "fusion.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: litellm
+  template:
+    metadata:
+      labels:
+        {{- include "fusion.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: litellm
+    spec:
+      containers:
+        - name: litellm
+          image: "{{ .Values.litellm.image.repository }}:{{ .Values.litellm.image.tag }}"
+          imagePullPolicy: {{ .Values.litellm.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.litellm.service.port }}
+              name: http
+          envFrom:
+            - configMapRef:
+                name: {{ include "fusion.fullname" . }}-config
+            - secretRef:
+                name: {{ include "fusion.fullname" . }}-secrets
+          args:
+            - "--config"
+            - "/app/config.yaml"
+            - "--port"
+            - {{ .Values.litellm.service.port | quote }}
+            - "--num_workers"
+            - "2"
+          resources:
+            {{- toYaml .Values.litellm.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.litellm.service.port }}
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.litellm.service.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "fusion.fullname" . }}-litellm
+  labels:
+    {{- include "fusion.labels" . | nindent 4 }}
+    app.kubernetes.io/component: litellm
+spec:
+  type: {{ .Values.litellm.service.type }}
+  ports:
+    - port: {{ .Values.litellm.service.port }}
+      targetPort: {{ .Values.litellm.service.port }}
+      name: http
+  selector:
+    {{- include "fusion.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: litellm

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540">
+  <defs>
+    <!-- Background Gradients -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    
+    <!-- Grid Pattern -->
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#38bdf8" stroke-width="0.5" opacity="0.04"/>
+    </pattern>
+    
+    <!-- Drop Shadow Filter -->
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+    
+    <!-- Arrowheads -->
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#c084fc"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#fb923c"/>
+    </marker>
+    <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#f87171"/>
+    </marker>
+    <marker id="arrow-gray" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/>
+    </marker>
+  </defs>
+  
+  <!-- Background and Grid -->
+  <rect width="100%" height="100%" fill="url(#bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+  
+  <!-- Header -->
+  <text x="600.0" y="34" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="800" fill="#f8fafc" letter-spacing="1">FUSION</text>
+  
+  
+  
+    <rect x="50" y="120" width="130" height="70" rx="12" fill="#131a26" fill-opacity="0.9" stroke="#1e293b" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="64" y="144" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">Prompt</text>
+    <text font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">
+      <tspan x="64" y="164">Nutzer-Eingabe</tspan>
+      
+    </text>
+    
+
+    <rect x="240" y="120" width="150" height="75" rx="12" fill="#131a26" fill-opacity="0.9" stroke="#38bdf8" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="254" y="144" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">Classifier Stage</text>
+    <text font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">
+      <tspan x="254" y="164">Pre-Filter &amp; Classifier</tspan>
+      
+    </text>
+    
+
+    <rect x="450" y="120" width="150" height="75" rx="12" fill="#131a26" fill-opacity="0.9" stroke="#c084fc" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="464" y="144" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">Hybrid Router</text>
+    <text font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">
+      <tspan x="464" y="164">get_routing()</tspan>
+      
+    </text>
+    
+
+    <rect x="660" y="120" width="150" height="75" rx="12" fill="#131a26" fill-opacity="0.9" stroke="#fb923c" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="674" y="144" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">Paths</text>
+    <text font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">
+      <tspan x="674" y="164">einfach|mittel|komplex</tspan>
+      
+    </text>
+    
+
+    <rect x="1020" y="120" width="130" height="70" rx="12" fill="#131a26" fill-opacity="0.9" stroke="#34d399" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="1034" y="144" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">Final Answer</text>
+    <text font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">
+      <tspan x="1034" y="164">Antwort + Kosten</tspan>
+      
+    </text>
+    
+
+    <line x1="180" y1="155" x2="240" y2="155" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow-gray)" filter="url(#shadow)"/>
+    
+    
+
+    <line x1="390" y1="155" x2="450" y2="155" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-blue)" filter="url(#shadow)"/>
+    
+    
+
+    <line x1="600" y1="155" x2="660" y2="155" stroke="#c084fc" stroke-width="2" marker-end="url(#arrow-purple)" filter="url(#shadow)"/>
+    
+    
+
+    <line x1="810" y1="155" x2="1020" y2="155" stroke="#fb923c" stroke-width="2" marker-end="url(#arrow-orange)" filter="url(#shadow)"/>
+    
+    
+
+    <rect x="340" y="40" width="310" height="48" rx="12" fill="#0f2619" fill-opacity="0.9" stroke="#34d399" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="354" y="64" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">Rule-based Pre-Filter</text>
+    <text font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">
+      <tspan x="354" y="84">30–50% Short-Circuit · kein Classifier-Call</tspan>
+      
+    </text>
+    
+
+    <line x1="495" y1="88" x2="495" y2="120" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-green)" filter="url(#shadow)"/>
+    
+    
+
+    <rect x="450" y="240" width="540" height="150" rx="12" fill="#0e2135" fill-opacity="0.9" stroke="#38bdf8" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="464" y="264" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">5 Kategorien · 2 Cost-Tiers</text>
+    <text font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#94a3b8">
+      <tspan x="464" y="284">coding · reasoning · architecture · batch · other</tspan>
+      <tspan x="464" dy="0">coding · reasoning · architecture · batch · other</tspan>
+<tspan x="464" dy="16">einfach: Single · mittel: Self-Critique · komplex: Ensemble+Judge</tspan>
+<tspan x="464" dy="16">Tier: low→cheap · balanced/high→strong</tspan>
+<tspan x="464" dy="16">commandcode.ai Primary · LiteLLM Fallbacks</tspan>
+    </text>
+    
+
+    <line x1="525" y1="195" x2="525" y2="240" stroke="#c084fc" stroke-width="2" marker-end="url(#arrow-purple)" filter="url(#shadow)"/>
+    
+    
+<text x="600" y="450" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600" fill="#34d399">70%+ Prompts → Flash-Modelle · Cost-Optimized</text>
+<text x="600" y="485" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#94a3b8">Intelligent LLM Routing &amp; Weighted Ensemble · Powered by LiteLLM</text>
+</svg>

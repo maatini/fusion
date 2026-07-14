@@ -1,0 +1,14 @@
+apiVersion: v2
+name: fusion
+description: Fusion Workflow — intelligent LLM routing with weighted ensemble
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - llm
+  - routing
+  - litellm
+  - ai
+maintainers:
+  - name: Martin Richardt
+    email: martin@richardt.name

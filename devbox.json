@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/main/.schema/devbox.schema.json",
+  "packages": {
+    "python": "3.12",
+    "uv": "latest",
+    "git": "latest",
+    "jq": "latest"
+  },
+  "env": {
+    "PYTHONPATH": "$PWD/src",
+    "UV_PYTHON": "3.12",
+    "PIP_REQUIRE_VIRTUALENV": "0",
+    "LITELLM_MASTER_KEY": "sk-fusion-local-master",
+    "LITELLM_USE_CHAT_COMPLETIONS_URL_FOR_ANTHROPIC_MESSAGES": "true",
+    "COMMANDCODE_API_BASE": "https://api.commandcode.ai/provider/v1",
+    "LOG_LEVEL": "INFO",
+    "DEFAULT_CHEAP_MODEL": "commandcode/deepseek/deepseek-v4-flash",
+    "DEFAULT_STRONG_MODEL": "commandcode/deepseek/deepseek-v4-pro"
+  },
+  "shell": {
+    "init_hook": [
+      "uv sync --all-extras 2>/dev/null || echo 'Run `devbox run setup` after editing pyproject.toml'",
+      "echo '✓ Fusion devbox ready. All work via `devbox run <script>`. See PLAN.md.'"
+    ],
+    "scripts": {
+      "setup": "uv sync --all-extras && uv run prisma generate --schema=.venv/lib/python3.12/site-packages/litellm/proxy/schema.prisma",
+      "test": "uv run pytest -v --tb=short",
+      "test-core": "uv run pytest -v --tb=short -m core --cov=src/fusion/core --cov-report=term-missing",
+      "test-advanced": "uv run pytest -v --tb=short -m advanced --cov=src/fusion/advanced --cov-report=term-missing",
+      "test-cov": "uv run pytest --cov=src/fusion --cov-report=term-missing --cov-report=html",
+      "lint": "uv run ruff check src/ tests/",
+      "lint-fix": "uv run ruff check --fix src/ tests/",
+      "format": "uv run ruff format src/ tests/",
+      "format-check": "uv run ruff format --check src/ tests/",
+      "typecheck": "uv run mypy src/",
+      "ci": "uv run ruff check src/ tests/ && uv run ruff format --check src/ tests/ && uv run mypy src/ && uv run pytest --cov=src/fusion --cov-report=term-missing -m \"not integration\"",
+      "smoke": "uv run python -m fusion.core.scripts.smoke",
+      "classify-demo": "uv run python -m fusion.core.scripts.classify_demo $@",
+      "fusion-demo": "uv run python -m fusion.core.scripts.fusion_demo $@",
+      "stats": "uv run python -m fusion.core.scripts.stats $@",
+      "cost-calibrate": "uv run python -m fusion.core.scripts.cost_calibrate $@",
+      "prompt-optimize": "uv run python -m fusion.advanced.scripts.prompt_optimizer optimize $@",
+      "prompt-analyze": "uv run python -m fusion.advanced.scripts.prompt_optimizer analyze $@",
+      "prompt-verify": "uv run python -m fusion.advanced.scripts.prompt_optimizer verify $@",
+      "eval": "uv run python -m fusion.core.scripts.eval run --output eval/report.md $@",
+      "eval-baseline": "uv run python -m fusion.core.scripts.eval baseline",
+      "eval-compare": "uv run python -m fusion.core.scripts.eval_compare --output eval/compare_report.md $@",
+      "eval-regression": "uv run python -m fusion.core.scripts.eval regression $@",
+      "proxy-test": "uv run python examples/test_proxy.py",
+      "litellm-proxy": "uv run litellm --config config/litellm_config.yaml --port 28183",
+      "list-models": "commandcode --list-models || echo 'commandcode CLI not in PATH or no output (run inside devbox shell for full context)'",
+      "docker-build": "docker build -t fusion-workflow .",
+      "docker-build-metrics": "docker build -f Dockerfile.metrics -t fusion-metrics .",
+      "docker-run": "docker run -it --rm fusion-workflow",
+      "metrics-exporter": "uv run python -m fusion.advanced.scripts.metrics_exporter",
+      "cost-alert": "uv run python -m fusion.advanced.scripts.cost_alert $@",
+      "mcp-server": "uv run python -m fusion.advanced.scripts.mcp_server",
+      "self-refine": "uv run python -m fusion.advanced.scripts.self_refine $@",
+      "self-improve": "uv run python -m fusion.advanced.scripts.self_improve improve $@",
+      "weight-optimize": "uv run python -m fusion.advanced.scripts.weight_optimize $@",
+      "docs-diagrams": "uv run python scripts/generate_docs_diagrams.py"
+    }
+  }
+}

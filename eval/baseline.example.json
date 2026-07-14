@@ -1,0 +1,61 @@
+{
+  "mode": "classified",
+  "total": 50,
+  "complexity_accuracy": 0.86,
+  "category_accuracy": 0.82,
+  "rule_based_rate": 0.42,
+  "ensemble_rate": 0.24,
+  "avg_cost": 0.003421,
+  "avg_latency": 1.245,
+  "total_cost": 0.17105,
+  "prefilter_hit_rate": 0.38,
+  "path_distribution": {
+    "einfach": 0.52,
+    "mittel": 0.28,
+    "komplex": 0.2
+  },
+  "avg_cost_by_path": {
+    "einfach": 0.000412,
+    "mittel": 0.002156,
+    "komplex": 0.014823
+  },
+  "judge_optimization_rate": 0.06,
+  "self_critique_rate": 0.28,
+  "by_complexity": {
+    "einfach": {
+      "count": 26,
+      "avg_cost_usd": 0.000412,
+      "avg_latency_s": 0.521,
+      "rule_based_rate": 0.65,
+      "ensemble_rate": 0.0,
+      "success_rate": 0.98
+    },
+    "komplex": {
+      "count": 10,
+      "avg_cost_usd": 0.014823,
+      "avg_latency_s": 4.102,
+      "rule_based_rate": 0.2,
+      "ensemble_rate": 1.0,
+      "success_rate": 0.95
+    }
+  },
+  "by_category": {
+    "batch": {
+      "count": 9,
+      "avg_cost_usd": 0.000298,
+      "avg_latency_s": 0.412,
+      "rule_based_rate": 0.78,
+      "ensemble_rate": 0.0,
+      "success_rate": 1.0
+    },
+    "coding": {
+      "count": 12,
+      "avg_cost_usd": 0.004102,
+      "avg_latency_s": 1.88,
+      "rule_based_rate": 0.33,
+      "ensemble_rate": 0.25,
+      "success_rate": 0.97
+    }
+  },
+  "_comment": "Example aggregate baseline (Slice 8). Run `devbox run eval-baseline` to regenerate eval/baseline.json from live API calls."
+}

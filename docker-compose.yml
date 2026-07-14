@@ -1,0 +1,202 @@
+# Fusion + LiteLLM Proxy stack (Slice 15: Production Readiness)
+# Usage:
+#   docker compose up litellm                  # standalone proxy
+#   docker compose --profile fusion up fusion  # full Fusion runtime
+#   docker compose --profile monitoring up     # Prometheus + Grafana monitoring
+#   docker compose --profile all up            # everything
+
+version: "3.9"
+
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: fusion-litellm
+    ports:
+      - "4000:4000"
+    environment:
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY:-sk-fusion-local-master}
+      - COMMANDCODE_API_KEY=${COMMANDCODE_API_KEY:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+    volumes:
+      - ./config/litellm_config.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--num_workers", "2"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: "1g"
+        reservations:
+          cpus: "0.5"
+          memory: "256m"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Note: litellm and fusion services are alternatives, not companions.
+  # Both bind port 4000 — run only one at a time.
+  # Use `docker compose up litellm` for the standalone LiteLLM proxy,
+  # or `docker compose --profile fusion up fusion` for the full Fusion runtime.
+  fusion:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fusion-workflow
+    ports:
+      - "4000:4000"
+    environment:
+      - COMMANDCODE_API_KEY=${COMMANDCODE_API_KEY:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY:-sk-fusion-local-master}
+    profiles:
+      - fusion
+      - all
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: "1g"
+        reservations:
+          cpus: "0.5"
+          memory: "256m"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Prometheus metrics endpoint: exposes cost/latency/error stats from fusion_runs.jsonl
+  metrics-exporter:
+    build:
+      context: .
+      dockerfile: Dockerfile.metrics
+    container_name: fusion-metrics
+    ports:
+      - "9091:9091"
+    volumes:
+      - ./fusion_runs.jsonl:/app/fusion_runs.jsonl:ro
+    environment:
+      - FUSION_RUNS_PATH=/app/fusion_runs.jsonl
+      - EXPORTER_PORT=9091
+      - REFRESH_INTERVAL=15
+    profiles:
+      - monitoring
+      - all
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 2
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.3"
+          memory: "128m"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    container_name: fusion-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    profiles:
+      - monitoring
+      - all
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: "512m"
+        reservations:
+          cpus: "0.2"
+          memory: "128m"
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: fusion-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-fusion}
+      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
+    volumes:
+      - ./monitoring/grafana-dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./monitoring/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./monitoring/dashboards:/etc/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    profiles:
+      - monitoring
+      - all
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: "256m"
+        reservations:
+          cpus: "0.1"
+          memory: "128m"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+
+  # Optional: Redis for LiteLLM caching. Uncomment to enable.
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: fusion-redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   restart: unless-stopped
+  #   profiles:
+  #     - monitoring
+  #     - all
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  # redis_data:

@@ -1,0 +1,83 @@
+# LiteLLM Proxy Config for Fusion Workflow
+# Uses LiteLLM native os.environ/VAR_NAME syntax for API keys.
+# Start with: devbox run litellm-proxy (Port 28183)
+# Docker: docker compose up litellm (Port 4000)
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+
+model_list:
+  # === DeepSeek ===
+  - model_name: commandcode/deepseek/deepseek-v4-pro
+    litellm_params:
+      model: openai/deepseek/deepseek-v4-pro
+      api_base: https://api.commandcode.ai/provider/v1
+      api_key: os.environ/COMMANDCODE_API_KEY
+  - model_name: commandcode/deepseek/deepseek-v4-flash
+    litellm_params:
+      model: openai/deepseek/deepseek-v4-flash
+      api_base: https://api.commandcode.ai/provider/v1
+      api_key: os.environ/COMMANDCODE_API_KEY
+
+  # === Qwen ===
+  - model_name: commandcode/Qwen/Qwen3.7-Max
+    litellm_params:
+      model: openai/Qwen/Qwen3.7-Max
+      api_base: https://api.commandcode.ai/provider/v1
+      api_key: os.environ/COMMANDCODE_API_KEY
+
+  # === Kimi ===
+  - model_name: commandcode/moonshotai/Kimi-K2.7-Code
+    litellm_params:
+      model: openai/moonshotai/Kimi-K2.7-Code
+      api_base: https://api.commandcode.ai/provider/v1
+      api_key: os.environ/COMMANDCODE_API_KEY
+
+  # === GLM ===
+  - model_name: commandcode/zai-org/GLM-5.1
+    litellm_params:
+      model: openai/zai-org/GLM-5.1
+      api_base: https://api.commandcode.ai/provider/v1
+      api_key: os.environ/COMMANDCODE_API_KEY
+
+  # === MiniMax ===
+  - model_name: commandcode/MiniMaxAI/MiniMax-M3
+    litellm_params:
+      model: openai/MiniMaxAI/MiniMax-M3
+      api_base: https://api.commandcode.ai/provider/v1
+      api_key: os.environ/COMMANDCODE_API_KEY
+
+  # === MiMo ===
+  - model_name: commandcode/xiaomi/mimo-v2.5-pro
+    litellm_params:
+      model: openai/xiaomi/mimo-v2.5-pro
+      api_base: https://api.commandcode.ai/provider/v1
+      api_key: os.environ/COMMANDCODE_API_KEY
+
+  # === Nemotron ===
+  - model_name: commandcode/nvidia/nemotron-3-ultra-550b-a55b
+    litellm_params:
+      model: openai/nvidia/nemotron-3-ultra-550b-a55b
+      api_base: https://api.commandcode.ai/provider/v1
+      api_key: os.environ/COMMANDCODE_API_KEY
+
+  # === Step ===
+  - model_name: commandcode/stepfun/Step-3.7-Flash
+    litellm_params:
+      model: openai/stepfun/Step-3.7-Flash
+      api_base: https://api.commandcode.ai/provider/v1
+      api_key: os.environ/COMMANDCODE_API_KEY
+
+  # === OpenRouter fallbacks ===
+  - model_name: openrouter/anthropic/claude-opus-4-8
+    litellm_params:
+      model: openrouter/anthropic/claude-opus-4-8
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: openrouter/anthropic/claude-sonnet-4-6
+    litellm_params:
+      model: openrouter/anthropic/claude-sonnet-4-6
+      api_key: os.environ/OPENROUTER_API_KEY
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false

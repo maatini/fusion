@@ -1,0 +1,64 @@
+# Prometheus alerting rules for Fusion
+groups:
+  - name: fusion
+    interval: 30s
+    rules:
+      # Daily cost alert (> $5.00 in the last 24h)
+      - alert: DailyCostHigh
+        expr: fusion_daily_cost_usd > 5.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Fusion daily cost exceeds $5.00"
+          description: "Total cost in last 24h: {{ $value | printf \"$%.2f\" }}. Consider reviewing run patterns."
+
+      # Daily cost critical (> $25.00)
+      - alert: DailyCostCritical
+        expr: fusion_daily_cost_usd > 25.0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Fusion daily cost exceeds $25.00!"
+          description: "CRITICAL: Total cost in last 24h: {{ $value | printf \"$%.2f\" }}. Immediate review required."
+
+      # Error rate > 10%
+      - alert: HighErrorRate
+        expr: fusion_daily_error_rate > 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Fusion error rate exceeds 10%"
+          description: "Daily error rate is {{ $value | humanizePercentage }}. Check model connectivity."
+
+      # Success rate < 70%
+      - alert: LowSuccessRate
+        expr: fusion_success_rate < 0.70
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Fusion success rate below 70%"
+          description: "Current success rate: {{ $value | humanizePercentage }}. Investigate failing calls."
+
+      # Zero runs in last 4h (possible outage)
+      - alert: NoRecentRuns
+        expr: rate(fusion_runs_total[4h]) == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No Fusion runs in the last 4 hours"
+          description: "System may be down or not receiving traffic."
+
+      # Metrics exporter down
+      - alert: ExporterDown
+        expr: up{job="fusion-metrics"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Metrics exporter is down"
+          description: "fusion-metrics endpoint is unreachable."

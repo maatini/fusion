@@ -1,0 +1,64 @@
+# Fusion Helm Chart — Default Values
+
+# LiteLLM Proxy
+litellm:
+  replicas: 1
+  image:
+    repository: ghcr.io/berriai/litellm
+    tag: main-latest
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 2
+      memory: 1Gi
+  service:
+    type: ClusterIP
+    port: 4000
+
+# Metrics Exporter
+metrics:
+  replicas: 1
+  image:
+    repository: fusion-metrics
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  refreshInterval: 15
+  service:
+    type: ClusterIP
+    port: 9091
+
+# Secrets (set via helm install --set secrets.commandcodeApiKey=...)
+secrets:
+  commandcodeApiKey: ""
+  openrouterApiKey: ""
+  litellmMasterKey: "sk-fusion-k8s-master"
+
+# Config
+config:
+  commandcodeApiBase: "https://api.commandcode.ai/provider/v1"
+  litellmUseChatCompletionsForAnthropic: "true"
+
+# Monitoring
+monitoring:
+  enabled: false
+  prometheus:
+    enabled: false
+  grafana:
+    enabled: false
+
+# Autoscaling
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilization: 70
