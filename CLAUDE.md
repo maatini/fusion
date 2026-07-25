@@ -80,7 +80,8 @@
 | Paket | Pfad | Installation |
 |-------|------|-------------|
 | **Core** | `src/fusion/core/` | `uv sync --extra core` (auch ohne Devbox) |
-| **Advanced** | `src/fusion/advanced/` | `uv sync --extra advanced` (Devbox empfohlen) |
+| **Advanced** | `src/fusion/advanced/` | `uv sync --extra advanced` (inkl. proxy; Devbox empfohlen) |
+| **Proxy** | LiteLLM-Proxy + Prisma | `uv sync --extra proxy` / `devbox run setup-proxy` |
 
 - **Core:** Pre-Filter, Classifier, Routing, 3 Pfade, Cost Tracking, Eval Harness, CLI
 - **Advanced:** MCP Server, Metrics Exporter, Cost Alerting, Prompt Optimizer, Self-Improve, Weight Optimizer

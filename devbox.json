@@ -23,7 +23,9 @@
       "echo '✓ Fusion devbox ready. All work via `devbox run <script>`. See PLAN.md.'"
     ],
     "scripts": {
-      "setup": "uv sync --all-extras && uv run prisma generate --schema=.venv/lib/python3.12/site-packages/litellm/proxy/schema.prisma",
+      "setup": "uv sync --all-extras && (uv run prisma generate --schema=.venv/lib/python3.12/site-packages/litellm/proxy/schema.prisma 2>/dev/null || echo 'prisma generate skipped (install fusion[proxy] for LiteLLM proxy)')",
+      "setup-core": "uv sync --extra core",
+      "setup-proxy": "uv sync --extra proxy && uv run prisma generate --schema=.venv/lib/python3.12/site-packages/litellm/proxy/schema.prisma",
       "test": "uv run pytest -v --tb=short",
       "test-core": "uv run pytest -v --tb=short -m core --cov=src/fusion/core --cov-report=term-missing",
       "test-advanced": "uv run pytest -v --tb=short -m advanced --cov=src/fusion/advanced --cov-report=term-missing",

@@ -4,10 +4,11 @@
 
 Fusion ist seit Slice 21 in zwei Pakete aufgeteilt:
 
-| Paket | Umfang | Installation |
-|-------|--------|-------------|
-| **fusion[core]** | Kernfunktionalität (80% der Nutzung) | `pip install fusion` oder `pip install fusion[core]` |
-| **fusion[advanced]** | Optionale fortgeschrittene Features | `pip install fusion[advanced]` |
+| Paket / Extra | Umfang | Installation |
+|---------------|--------|-------------|
+| **Basis / fusion[core]** | Routing, Ensemble, CLI, Eval (schlank, **ohne** Proxy) | `pip install fusion` oder `uv sync --extra core` |
+| **fusion[proxy]** | LiteLLM Proxy + Prisma | `pip install fusion[proxy]` / `uv sync --extra proxy` |
+| **fusion[advanced]** | MCP, Metrics, Self-Improve, Weights (+ proxy) | `pip install fusion[advanced]` |
 
 ## Core — Immer enthalten
 
@@ -50,10 +51,16 @@ src/fusion/core/
 ### Core kann ohne Devbox genutzt werden:
 
 ```bash
-# Mit uv (ohne Devbox)
+# Mit uv (ohne Devbox) — schlanker Core
 uv sync --extra core
 uv run fusion classify "Was ist 2+2?"
-uv run fusion run "Erklare den Unterschied zwischen TCP und UDP"
+uv run fusion estimate "Schreibe eine REST API"   # Kosten-Schätzung, default 0 LLM
+uv run fusion run "Erkläre TCP vs UDP" --quiet
+uv run fusion run "…" --force-complexity komplex --json
+
+# Nur LiteLLM-Proxy-Deps
+uv sync --extra proxy
+# Devbox: devbox run setup-proxy
 ```
 
 ## Advanced — Optional installierbar

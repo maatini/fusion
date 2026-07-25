@@ -4,6 +4,18 @@ All notable changes to the Fusion Workflow project.
 
 ## [Unreleased]
 
+### Slice 23 — P1 Packaging + CLI + FusionResult
+
+- **Packaging:** Basis-Deps nutzen `litellm` **ohne** `[proxy]`; `prisma` + `litellm[proxy]` → Extra `fusion[proxy]`
+- **`fusion[advanced]`** hängt an `fusion[proxy]` + `mcp[cli]`
+- **Devbox:** `setup-core`, `setup-proxy`; `setup` toleriert fehlendes Prisma
+- **Dockerfile** Proxy-Image: `uv sync --extra proxy`
+- **`FusionResult` / `RoutingInfo` / `CostEstimate`** in `src/fusion/core/models.py` (Pydantic); `run_fusion` validiert intern, liefert weiter `dict`
+- **`estimate_run()`** + CLI `fusion estimate` — Routing/Kosten ohne Antwort (default zero-LLM, `--classify` optional)
+- **CLI `fusion run`:** `--force-complexity`, `--json`, `--quiet`
+- Re-Exports: `estimate_run`, `FusionResult`, `CostEstimate` aus `fusion`
+- Tests: `tests/test_models_and_estimate.py` + CLI-Erweiterungen
+
 ### Slice 22 — Quality Gates (P0): CI, Coverage, Marker, Golden-Set
 
 - **CI:** `.github/workflows/ci.yml` — ruff, format-check, mypy, pytest (`not integration`)

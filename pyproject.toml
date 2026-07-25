@@ -9,24 +9,31 @@ license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.12"
 
+# Slim core runtime — no LiteLLM proxy / Prisma (those live under [proxy])
 dependencies = [
-    "litellm[proxy]>=1.60.0",
+    "litellm>=1.60.0",
     "pydantic>=2.0",
     "pydantic-settings>=2.0",
     "httpx>=0.28.0",
     "structlog>=24.0.0",
     "rich>=13.0.0",
     "typer>=0.15.0",
-    "prisma>=0.15.0",
 ]
 
 [project.optional-dependencies]
-core = [
-    # core is installable standalone (pip install fusion[core] or just pip install fusion)
+# Alias: pip install fusion[core] == base install (no extra deps)
+core = []
+
+# LiteLLM proxy server + Prisma schema for hosted proxy deployments
+proxy = [
+    "litellm[proxy]>=1.60.0",
+    "prisma>=0.15.0",
 ]
 
+# MCP + optional proxy stack for advanced tooling
 advanced = [
     "fusion[core]",
+    "fusion[proxy]",
     "mcp[cli]>=1.27,<2",
 ]
 

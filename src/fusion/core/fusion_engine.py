@@ -11,18 +11,49 @@ from typing import Any
 
 import structlog
 
-from fusion.core.classifier import classify, classify_with_prefilter
+from fusion.core.classifier import (
+    ClassificationResult,
+    classify,
+    classify_with_prefilter,
+    rule_based_classification,
+)
 from fusion.core.config import (
+    Complexity,
     get_model_weight,
+    get_quick_complexity,
+    get_quick_task_type,
     get_routing,
     load_judge_template,
     load_self_critique_template,
 )
 from fusion.core.llm import call_many, call_model
-from fusion.core.utils.cost_tracker import append_run, check_cost_guard
+from fusion.core.models import CostEstimate, FusionResult, RoutingInfo
+from fusion.core.utils.cost_tracker import (
+    append_run,
+    check_cost_guard,
+    estimate_judge_cost,
+    estimate_panel_cost,
+)
 from fusion.core.utils.json_helpers import extract_json_raw
 
 logger = structlog.get_logger(__name__)
+
+
+def _classification_to_dict(classification: ClassificationResult) -> dict[str, Any]:
+    """Serialize classification; tolerate incomplete test mocks for to_dict()."""
+    raw = classification.to_dict()
+    if isinstance(raw, dict):
+        return raw
+    return {
+        "complexity": getattr(classification, "complexity", "mittel"),
+        "task_type": getattr(classification, "task_type", "other"),
+        "reasoning_depth": getattr(classification, "reasoning_depth", "medium"),
+        "needs_tools": bool(getattr(classification, "needs_tools", False)),
+        "risk_level": getattr(classification, "risk_level", "low"),
+        "confidence": float(getattr(classification, "confidence", 0.6)),
+        "cost_budget": getattr(classification, "cost_budget", "balanced"),
+        "classification_source": getattr(classification, "classification_source", "llm"),
+    }
 
 
 _JUDGE_SCHEMA_KEYS = {
@@ -270,9 +301,12 @@ async def run_fusion(
         classification_source=classification.classification_source,
     )
 
-    result = {
-        "classification": classification.to_dict(),
-        "routing": {
+    fusion_result = FusionResult.from_engine(
+        prompt=prompt,
+        final_answer=final_answer if isinstance(final_answer, str) else str(final_answer),
+        total_cost_usd=round(total_cost, 6),
+        classification=_classification_to_dict(classification),
+        routing={
             "use_ensemble": decision.use_ensemble,
             "use_self_critique": decision.use_self_critique,
             "primary_model": decision.primary_model,
@@ -288,16 +322,138 @@ async def run_fusion(
             "panel_estimated_cost": decision.panel_estimated_cost,
             "judge_estimated_cost": decision.judge_estimated_cost,
         },
-        "answers": answers,
-        "final_answer": final_answer,
-        "judge": judge_info,
-        "critique": critique_info,
-        "total_cost_usd": round(total_cost, 6),
-        "prompt": prompt,
-    }
+        answers=answers,
+        judge=judge_info,
+        critique=critique_info,
+    )
+    result = fusion_result.to_dict()
 
     append_run(result)
     return result
+
+
+async def estimate_run(
+    prompt: str,
+    *,
+    use_classifier: bool = False,
+    force_complexity: str | None = None,
+) -> dict[str, Any]:
+    """Estimate routing path and USD cost without generating an answer.
+
+    By default uses only the rule pre-filter + heuristics (zero LLM calls).
+    With ``use_classifier=True``, runs the cheap classifier when pre-filter misses.
+
+    Returns a plain dict (``CostEstimate.to_dict()``).
+    """
+    classification: ClassificationResult
+    zero_llm = True
+    notes = ""
+
+    if force_complexity is not None:
+        complexity: Complexity = force_complexity  # type: ignore[assignment]
+        if use_classifier:
+            classification = await classify(prompt)
+            classification.complexity = complexity
+            zero_llm = False
+            notes = "forced complexity + classifier"
+        else:
+            classification = rule_based_classification(prompt, complexity)
+            notes = "forced complexity (rule/heuristic classification)"
+    elif use_classifier:
+        classification = await classify_with_prefilter(prompt)
+        zero_llm = classification.classification_source == "rule"
+        notes = (
+            "pre-filter hit (no classifier LLM)" if zero_llm else "classifier LLM used for estimate"
+        )
+    else:
+        quick = get_quick_complexity(prompt)
+        if quick is not None:
+            classification = rule_based_classification(prompt, quick)
+            notes = "pre-filter hit — zero LLM"
+        else:
+            # Heuristic without LLM: assume mittel + inferred task type
+            task = get_quick_task_type(prompt, "mittel")
+            classification = ClassificationResult(
+                {
+                    "complexity": "mittel",
+                    "task_type": task,
+                    "reasoning_depth": "medium",
+                    "needs_tools": False,
+                    "risk_level": "low",
+                    "confidence": 0.5,
+                    "cost_budget": "balanced",
+                    "classification_source": "estimate_heuristic",
+                }
+            )
+            notes = "no pre-filter hit — heuristic mittel (use --classify for LLM)"
+
+    decision = get_routing(
+        classification.complexity,
+        classification.task_type,
+        prompt=prompt,
+        risk_level=classification.risk_level,
+        confidence=classification.confidence,
+        cost_budget=classification.cost_budget,
+    )
+
+    panel_cost = 0.0
+    judge_cost = 0.0
+    critique_cost = 0.0
+
+    if decision.use_ensemble:
+        panel_cost = decision.panel_estimated_cost or estimate_panel_cost(
+            decision.panel, prompt, expected_output_tokens=800
+        )
+        if decision.judge_model:
+            judge_cost = decision.judge_estimated_cost or estimate_judge_cost(
+                judge_model=decision.judge_model,
+                judge_template=load_judge_template(),
+                question=prompt,
+                candidate_count=len(decision.panel),
+            )
+    elif decision.use_self_critique:
+        panel_cost = estimate_panel_cost(
+            [decision.primary_model], prompt, expected_output_tokens=800
+        )
+        if decision.critique_model:
+            critique_cost = estimate_panel_cost(
+                [decision.critique_model], prompt, expected_output_tokens=400
+            )
+    else:
+        panel_cost = estimate_panel_cost(
+            [decision.primary_model], prompt, expected_output_tokens=500
+        )
+
+    estimated_total = round(panel_cost + judge_cost + critique_cost, 6)
+
+    estimate = CostEstimate(
+        prompt=prompt,
+        classification=classification.to_dict(),
+        routing=RoutingInfo(
+            use_ensemble=decision.use_ensemble,
+            use_self_critique=decision.use_self_critique,
+            primary_model=decision.primary_model,
+            critique_model=decision.critique_model,
+            panel=list(decision.panel),
+            category=decision.category,
+            judge_model=decision.judge_model,
+            judge_type=decision.judge_type,
+            rule_based=decision.rule_based,
+            cost_budget=decision.cost_budget,
+            cost_optimization=decision.cost_optimization,
+            original_judge_model=decision.original_judge_model,
+            panel_estimated_cost=panel_cost,
+            judge_estimated_cost=judge_cost,
+        ),
+        estimated_cost_usd=estimated_total,
+        estimated_panel_cost_usd=round(panel_cost, 6),
+        estimated_judge_cost_usd=round(judge_cost, 6),
+        estimated_critique_cost_usd=round(critique_cost, 6),
+        path=decision.complexity,
+        zero_llm_estimate=zero_llm,
+        notes=notes,
+    )
+    return estimate.to_dict()
 
 
 def _fallback_answer(answers: list[dict[str, Any]]) -> str:

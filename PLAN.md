@@ -716,8 +716,9 @@ uv run fusion run "Erkläre den Unterschied zwischen TCP und UDP"
 | 20    | Dynamische Gewichte          | 2–2,5 Tage          | ✅ abgeschlossen |
 | 21    | **Fusion Core Split**        | 0,5 Tag              | ✅ abgeschlossen |
 | 22    | **Quality Gates (P0)**       | 0,5–1 Tag            | ✅ abgeschlossen |
+| 23    | **P1 Packaging + CLI + Types** | 0,5–1 Tag          | ✅ abgeschlossen |
 
-**Ziel (historisch):** Alle 21 Slices abgeschlossen; Slice 22 schließt CI/Coverage/Golden-Wahrheit. Ein selbst-optimierendes System mit automatisiertem Prompt-Tuning, Mini-A/B-Validierung, Rollback und feedback-gesteuerten dynamischen Gewichten für adaptive Modellauswahl. Der Kern ist nun als schlankes `fusion[core]` Paket nutzbar, Advanced-Features optional über `fusion[advanced]`.
+**Ziel (historisch):** Slices 0–21 Feature-komplett; 22 Gates; 23 schlankes Core-Package + CLI/Types. Ein selbst-optimierendes System mit automatisiertem Prompt-Tuning, Mini-A/B-Validierung, Rollback und feedback-gesteuerten dynamischen Gewichten für adaptive Modellauswahl. Der Kern ist nun als schlankes `fusion[core]` Paket nutzbar, Advanced-Features optional über `fusion[advanced]`.
 
 ---
 
@@ -744,11 +745,12 @@ Zusammenfassung siehe CLAUDE.md. Der Plan (diese Datei) ist die Roadmap.
 
 ## Nächste konkrete Schritte (Stand Juli 2026)
 
-**Slices 0–22 abgeschlossen.** Slice 22: CI, Coverage-Gate 65%, Pytest-Marker-Fix, Golden-Set auf 5 Kategorien, CLI-Tests.
+**Slices 0–23 abgeschlossen.** Slice 23: schlankes Packaging (`fusion[proxy]`), `FusionResult`/`estimate_run`, CLI `--force-complexity`/`--json`/`--quiet`/`estimate`.
 
 Nächste sinnvolle Erweiterungen:
-- Slice 23+: Packaging (`fusion[core]` schlank), CLI-Flags, dyn. Gewichte produktiv schließen
-- Multi-Armed-Bandit-Logik als Alternative zum EMA (für schnellere Adaption bei neuen Modellen)
+- Dyn. Gewichte produktiv schließen + Rubric-Metrik (ehem. Slice 26)
+- Optional: Streaming, `POST /v1/fusion` HTTP
+- Multi-Armed-Bandit-Logik als Alternative zum EMA
 - Grafana-Panel für Gewichts-Entwicklung über Zeit
 - Automatische Panel-Rotation (Modelle mit negativem Gewichtstrend aus Panels entfernen)
 

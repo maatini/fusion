@@ -54,8 +54,13 @@ uv run python -m fusion.core.scripts.smoke
 # Classify
 uv run fusion classify "Was ist 2+2?"
 
+# Cost estimate (default: no answer generation; zero LLM if pre-filter hits)
+uv run fusion estimate "Design a rate limiter"
+
 # Full fusion
 uv run fusion run "Erkläre den Unterschied zwischen TCP und UDP"
+uv run fusion run "…" --force-complexity mittel --quiet
+uv run fusion run "…" --json
 ```
 
 See [PLAN.md](./PLAN.md) for the full vertical-slice implementation roadmap, success criteria, and exact devbox commands for every step.

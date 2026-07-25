@@ -28,6 +28,7 @@ from fusion.core.config import (  # noqa: F401
     resolve_category,
     settings,
 )
-from fusion.core.fusion_engine import run_fusion  # noqa: F401
+from fusion.core.fusion_engine import estimate_run, run_fusion  # noqa: F401
 from fusion.core.llm import call_many, call_model  # noqa: F401
+from fusion.core.models import CostEstimate, FusionResult, RoutingInfo  # noqa: F401
 from fusion.core.utils import configure_logging  # noqa: F401

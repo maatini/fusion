@@ -8,14 +8,15 @@ WORKDIR /app
 
 # Copy dependency definitions and install into a virtual environment
 COPY pyproject.toml uv.lock ./
-RUN uv sync --no-dev --no-install-project
+# Proxy image needs litellm[proxy] + prisma (fusion[proxy] extra)
+RUN uv sync --no-dev --extra proxy --no-install-project
 
 # Copy project assets
 COPY src/ ./src/
 COPY prompts/ ./prompts/
 COPY config/ ./config/
 
-RUN uv sync --no-dev
+RUN uv sync --no-dev --extra proxy
 
 FROM python:3.12-slim-bookworm AS runtime
 

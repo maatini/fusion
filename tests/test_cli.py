@@ -92,6 +92,116 @@ def test_cli_run_mocked() -> None:
     assert "42" in result.stdout
 
 
+def test_cli_run_quiet() -> None:
+    mock_result = {
+        "final_answer": "ONLY_ANSWER",
+        "total_cost_usd": 0.001,
+        "classification": {},
+        "routing": {},
+        "answers": [],
+        "judge": {},
+        "critique": None,
+        "prompt": "x",
+    }
+    with patch(
+        "fusion.core.cli.run_fusion",
+        new_callable=AsyncMock,
+        return_value=mock_result,
+    ) as mock_run:
+        result = runner.invoke(
+            fusion_app,
+            ["run", "x", "--quiet", "--force-complexity", "einfach"],
+        )
+    assert result.exit_code == 0
+    assert "ONLY_ANSWER" in result.stdout
+    mock_run.assert_awaited_once()
+    assert mock_run.await_args.kwargs.get("force_complexity") == "einfach"
+
+
+def test_cli_run_json() -> None:
+    mock_result = {
+        "final_answer": "js",
+        "total_cost_usd": 0.0,
+        "classification": {"complexity": "einfach"},
+        "routing": {"category": "coding"},
+        "answers": [],
+        "judge": {},
+        "critique": None,
+        "prompt": "p",
+    }
+    with patch(
+        "fusion.core.cli.run_fusion",
+        new_callable=AsyncMock,
+        return_value=mock_result,
+    ):
+        result = runner.invoke(fusion_app, ["run", "p", "--json"])
+    assert result.exit_code == 0
+    assert "final_answer" in result.stdout or "js" in result.stdout
+
+
+def test_cli_run_invalid_complexity() -> None:
+    result = runner.invoke(fusion_app, ["run", "p", "--force-complexity", "nope"])
+    assert result.exit_code == 2
+
+
+def test_cli_estimate_json() -> None:
+    mock_est = {
+        "prompt": "hi",
+        "path": "einfach",
+        "estimated_cost_usd": 0.0001,
+        "estimated_panel_cost_usd": 0.0001,
+        "estimated_judge_cost_usd": 0.0,
+        "estimated_critique_cost_usd": 0.0,
+        "zero_llm_estimate": True,
+        "notes": "test",
+        "classification": {"complexity": "einfach"},
+        "routing": {
+            "category": "coding",
+            "use_ensemble": False,
+            "use_self_critique": False,
+            "primary_model": "m",
+            "panel": ["m"],
+        },
+    }
+    with patch(
+        "fusion.core.cli.estimate_run",
+        new_callable=AsyncMock,
+        return_value=mock_est,
+    ):
+        result = runner.invoke(fusion_app, ["estimate", "hi", "--json"])
+    assert result.exit_code == 0
+    assert "estimated_cost_usd" in result.stdout or "0.0001" in result.stdout
+
+
+def test_cli_estimate_table() -> None:
+    mock_est = {
+        "prompt": "hi",
+        "path": "mittel",
+        "estimated_cost_usd": 0.002,
+        "estimated_panel_cost_usd": 0.0015,
+        "estimated_judge_cost_usd": 0.0,
+        "estimated_critique_cost_usd": 0.0005,
+        "zero_llm_estimate": True,
+        "notes": "heuristic",
+        "classification": {"complexity": "mittel"},
+        "routing": {
+            "category": "reasoning",
+            "use_ensemble": False,
+            "use_self_critique": True,
+            "primary_model": "strong",
+            "panel": ["strong"],
+        },
+    }
+    with patch(
+        "fusion.core.cli.estimate_run",
+        new_callable=AsyncMock,
+        return_value=mock_est,
+    ):
+        result = runner.invoke(fusion_app, ["estimate", "hi"])
+    assert result.exit_code == 0
+    assert "Cost Estimate" in result.stdout or "mittel" in result.stdout
+
+
 def test_cli_classify_mocked() -> None:
     with patch(
         "fusion.core.cli.classify_main",
