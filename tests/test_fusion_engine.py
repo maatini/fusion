@@ -101,7 +101,9 @@ async def test_run_fusion_ensemble_with_judge():
                     },
                 ]
 
-                with patch("fusion.core.fusion_engine.call_model", new_callable=AsyncMock) as mock_judge:
+                with patch(
+                    "fusion.core.fusion_engine.call_model", new_callable=AsyncMock
+                ) as mock_judge:
                     mock_judge.return_value = {
                         "content": (
                             '{"analysis": "Qwen dominated", "final_answer": "Final A", '
@@ -383,7 +385,9 @@ async def test_run_fusion_judge_error_triggers_fallback():
                     },
                 ]
 
-                with patch("fusion.core.fusion_engine.call_model", new_callable=AsyncMock) as mock_judge:
+                with patch(
+                    "fusion.core.fusion_engine.call_model", new_callable=AsyncMock
+                ) as mock_judge:
                     mock_judge.return_value = {
                         "content": "",
                         "usage": {},
@@ -432,7 +436,9 @@ async def test_run_fusion_judge_exception_triggers_fallback():
                     },
                 ]
 
-                with patch("fusion.core.fusion_engine.call_model", new_callable=AsyncMock) as mock_judge:
+                with patch(
+                    "fusion.core.fusion_engine.call_model", new_callable=AsyncMock
+                ) as mock_judge:
                     mock_judge.side_effect = RuntimeError("Judge timeout")
 
                     result = await run_fusion(

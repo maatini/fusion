@@ -260,7 +260,7 @@ async def call_model(
         if model.startswith("commandcode/"):
             sub_model = model[len("commandcode/") :]
 
-            # Prefer REST API when COMMANDCODE_API_KEY is available (devbox / shell profile workflow).
+            # Prefer REST API when COMMANDCODE_API_KEY is set (shell profile workflow).
             if settings.commandcode_api_key:
                 return await _call_commandcode_api(
                     model,

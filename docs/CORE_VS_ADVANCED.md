@@ -1,17 +1,17 @@
 # Fusion Core vs. Advanced
 
-## Ubersicht
+## Übersicht
 
 Fusion ist seit Slice 21 in zwei Pakete aufgeteilt:
 
 | Paket | Umfang | Installation |
 |-------|--------|-------------|
-| **fusion[core]** | Kernfunktionalitat (80% der Nutzung) | `pip install fusion` oder `pip install fusion[core]` |
+| **fusion[core]** | Kernfunktionalität (80% der Nutzung) | `pip install fusion` oder `pip install fusion[core]` |
 | **fusion[advanced]** | Optionale fortgeschrittene Features | `pip install fusion[advanced]` |
 
 ## Core — Immer enthalten
 
-Der Core enthalt die tagliche Kernfunktionalitat:
+Der Core enthält die tägliche Kernfunktionalität:
 
 ```
 src/fusion/core/
@@ -45,7 +45,7 @@ src/fusion/core/
 - **Cost Tracking** — JSONL-Persistenz, Kosten/Latenz pro Run
 - **Evaluation Harness** — Golden Set, Rubric Scoring, A/B-Vergleiche
 - **CLI-Kommandos** — `fusion-demo`, `classify-demo`, `stats`, `eval`
-- **LiteLLM-Integration** — Alle LLM-Calls uber call_model/call_many
+- **LiteLLM-Integration** — Alle LLM-Calls über call_model/call_many
 
 ### Core kann ohne Devbox genutzt werden:
 
@@ -58,7 +58,7 @@ uv run fusion run "Erklare den Unterschied zwischen TCP und UDP"
 
 ## Advanced — Optional installierbar
 
-Die Advanced-Features bauen auf Core auf und sind nur bei `fusion[advanced]` verfugbar:
+Die Advanced-Features bauen auf Core auf und sind nur bei `fusion[advanced]` verfügbar:
 
 ```
 src/fusion/advanced/
@@ -74,7 +74,7 @@ src/fusion/advanced/
     └── weight_optimizer.py # Gewichts-Kernlogik (Slice 20)
 ```
 
-### Advanced-Features (benotigen `mcp[cli]`):
+### Advanced-Features (benötigen `mcp[cli]`):
 
 - **MCP Server** — `devbox run mcp-server` (Fusion als Agent-Tool)
 - **Metrics Exporter** — Prometheus-Endpoint auf :9091
@@ -99,7 +99,7 @@ devbox run prompt-optimize --prompt classifier
 
 Die statischen `DEFAULT_WEIGHTS` aus `core/config.py` sind immer aktiv. Die dynamischen Gewichte aus `advanced/utils/weight_optimizer.py` uberschreiben sie, wenn `fusion[advanced]` installiert ist und `config/dynamic_weights.json` existiert.
 
-Ohne Advanced-Installation fallt `get_model_weight()` immer auf `DEFAULT_WEIGHTS` zuruck. Das ist das erwartete Verhalten fur die Core-Nutzung.
+Ohne Advanced-Installation fällt `get_model_weight()` immer auf `DEFAULT_WEIGHTS` zurück. Das ist das erwartete Verhalten für die Core-Nutzung.
 
 ## Tests
 
@@ -142,7 +142,7 @@ from fusion.advanced.utils.weight_optimizer import ModelPerformance
 | Ich will Prompts klassifizieren und routen | Ja | — |
 | Ich will Kosten tracken und Statistiken sehen | Ja | — |
 | Ich will Evaluation gegen Golden Set laufen | Ja | — |
-| Ich will Fusion als MCP-Tool fur Agents | — | Ja |
+| Ich will Fusion als MCP-Tool für Agents | — | Ja |
 | Ich will Prometheus-Metriken exportieren | — | Ja |
 | Ich will Cost-Alerts per Slack/Webhook | — | Ja |
 | Ich will Prompts automatisch optimieren | — | Ja |

@@ -52,7 +52,7 @@
   devbox run test
   ```
 - Neue Funktionalität → passendes Script unter `src/fusion/core/scripts/` (Core) oder `src/fusion/advanced/scripts/` (Advanced) + Tests.
-- Coverage-Schwelle: 55% Minimum (pyproject.toml), aktuell 69.4% erreicht (517 Tests, 1 skipped; Ziel 75%+).
+- Coverage-Schwelle: 65% Minimum (pyproject.toml), aktuell ~76% (534 Tests, 7 skipped; Ziel 75%+ erreicht).
 - **5 Kategorien, 2 Cost-Tiers:** coding/reasoning/architecture/batch/other · cheap/strong · `mittel`=Self-Critique · Pre-Filter vor Classifier.
 
 ### 7. Integration & Proxy

@@ -74,7 +74,8 @@ async def main() -> int:
             )
         else:
             rprint(
-                "[red]SMOKE FAILED[/red] — check shell API keys and commandcode connectivity. Error:",
+                "[red]SMOKE FAILED[/red] — check shell API keys "
+                "and commandcode connectivity. Error:",
                 err[:200],
             )
         return 1

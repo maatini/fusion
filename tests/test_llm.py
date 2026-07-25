@@ -169,7 +169,9 @@ async def test_commandcode_cli_estimates_cost():
     """commandcode/ CLI path estimates cost from known model weights."""
     with (
         patch("fusion.core.llm.settings.commandcode_api_key", None),
-        patch("fusion.core.llm.asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_proc,
+        patch(
+            "fusion.core.llm.asyncio.create_subprocess_exec", new_callable=AsyncMock
+        ) as mock_proc,
     ):
         proc = mock_proc.return_value
         proc.communicate = AsyncMock(return_value=(b"PONG", b""))
@@ -189,7 +191,9 @@ async def test_commandcode_cli_nonzero_exit():
     """When commandcode CLI exits with non-zero, an error result is returned."""
     with (
         patch("fusion.core.llm.settings.commandcode_api_key", None),
-        patch("fusion.core.llm.asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_proc,
+        patch(
+            "fusion.core.llm.asyncio.create_subprocess_exec", new_callable=AsyncMock
+        ) as mock_proc,
     ):
         proc = mock_proc.return_value
         proc.communicate = AsyncMock(return_value=(b"", b"command not found"))

@@ -21,9 +21,7 @@ from fusion.core.classifier import classify
 from fusion.core.fusion_engine import run_fusion
 from fusion.core.llm import call_model
 
-pytestmark = pytest.mark.core
-
-pytestmark = pytest.mark.integration
+pytestmark = [pytest.mark.core, pytest.mark.integration]
 
 
 def _has_commandcode_key() -> bool:

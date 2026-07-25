@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 
-def extract_json_raw(text: str) -> Any:
+def extract_json_raw(text: str) -> Any:  # noqa: ANN401
     """Robust JSON extraction: strips fences, parses, falls back to {…} regex.
 
     Args:

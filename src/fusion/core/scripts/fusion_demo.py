@@ -35,10 +35,8 @@ async def main(prompt: str) -> None:
             "Judge",
             f"${routing.get('judge_estimated_cost', 0):.6f}",
         )
-        cost_table.add_row(
-            "Geschätzt Total",
-            f"${routing.get('panel_estimated_cost', 0) + routing.get('judge_estimated_cost', 0):.6f}",
-        )
+        est_total = routing.get("panel_estimated_cost", 0) + routing.get("judge_estimated_cost", 0)
+        cost_table.add_row("Geschätzt Total", f"${est_total:.6f}")
         cost_table.add_row("Tatsächlich Total", f"${result.get('total_cost_usd', 0):.6f}")
         opt = routing.get("cost_optimization", "")
         if opt:

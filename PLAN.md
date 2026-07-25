@@ -715,8 +715,9 @@ uv run fusion run "Erkläre den Unterschied zwischen TCP und UDP"
 | 19    | Self-Improvement Loop        | 2 Tage              | ✅ abgeschlossen |
 | 20    | Dynamische Gewichte          | 2–2,5 Tage          | ✅ abgeschlossen |
 | 21    | **Fusion Core Split**        | 0,5 Tag              | ✅ abgeschlossen |
+| 22    | **Quality Gates (P0)**       | 0,5–1 Tag            | ✅ abgeschlossen |
 
-**Ziel:** Alle 21 Slices abgeschlossen. Ein selbst-optimierendes System mit automatisiertem Prompt-Tuning, Mini-A/B-Validierung, Rollback und feedback-gesteuerten dynamischen Gewichten für adaptive Modellauswahl. Der Kern ist nun als schlankes `fusion[core]` Paket nutzbar, Advanced-Features optional über `fusion[advanced]`.
+**Ziel (historisch):** Alle 21 Slices abgeschlossen; Slice 22 schließt CI/Coverage/Golden-Wahrheit. Ein selbst-optimierendes System mit automatisiertem Prompt-Tuning, Mini-A/B-Validierung, Rollback und feedback-gesteuerten dynamischen Gewichten für adaptive Modellauswahl. Der Kern ist nun als schlankes `fusion[core]` Paket nutzbar, Advanced-Features optional über `fusion[advanced]`.
 
 ---
 
@@ -741,18 +742,19 @@ Zusammenfassung siehe CLAUDE.md. Der Plan (diese Datei) ist die Roadmap.
 
 ---
 
-## Nächste konkrete Schritte (Stand Juni 2026)
+## Nächste konkrete Schritte (Stand Juli 2026)
 
-**Alle 21 Slices abgeschlossen.** Das System ist vollständig: intelligentes Routing, gewichtetes Ensemble, Self-Critique, Eval-Harness, Production-Deployment, MCP-Server, Self-Improvement-Loop, dynamische Gewichte und schlanker Core/Advanced-Split.
+**Slices 0–22 abgeschlossen.** Slice 22: CI, Coverage-Gate 65%, Pytest-Marker-Fix, Golden-Set auf 5 Kategorien, CLI-Tests.
 
-Nächste sinnvolle Erweiterungen (freiwillig):
+Nächste sinnvolle Erweiterungen:
+- Slice 23+: Packaging (`fusion[core]` schlank), CLI-Flags, dyn. Gewichte produktiv schließen
 - Multi-Armed-Bandit-Logik als Alternative zum EMA (für schnellere Adaption bei neuen Modellen)
 - Grafana-Panel für Gewichts-Entwicklung über Zeit
 - Automatische Panel-Rotation (Modelle mit negativem Gewichtstrend aus Panels entfernen)
 
 ### Erfolgsmetriken (nach Abschluss aller Slices)
 
-- [x] Test-Coverage ≥ 55% Threshold (aktuell **69.4%**, 517 passed + 1 skipped)
+- [x] Test-Coverage ≥ 55% Threshold (Gate jetzt **65%**, Ziel weiter 75%+; Slice 22)
 - [x] Prompt-Optimierungs-Loop funktionsfähig mit messbaren Verbesserungen
 - [x] Cost-Schätzung via kalibriertem Modell aus historischen Runs
 - [x] Production-Deployment + Monitoring (Slice 15)

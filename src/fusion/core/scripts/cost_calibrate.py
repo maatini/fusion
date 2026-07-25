@@ -25,7 +25,7 @@ def main() -> None:
 
     if not Path(path).exists():
         if json_mode:
-            print(json.dumps({"error": "no runs file", "runs_analyzed": 0}))
+            console.print(json.dumps({"error": "no runs file", "runs_analyzed": 0}))
         else:
             console.print(
                 "[yellow]No fusion_runs.jsonl found.[/yellow] "
@@ -36,7 +36,7 @@ def main() -> None:
     result = calibrate_cost_model(path)
 
     if json_mode:
-        print(json.dumps(result, indent=2, default=str))
+        console.print_json(data=result)
         return
 
     # Rich-formatted output
@@ -86,7 +86,7 @@ def main() -> None:
                 name,
                 str(stats["samples"]),
                 f"[{color}]{ratio}[/{color}]",
-                f"{stats['range'][0]}–{stats['range'][1]}",
+                f"{stats['range'][0]}-{stats['range'][1]}",
             )
 
         console.print(table)

@@ -3,7 +3,7 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![Devbox](https://img.shields.io/badge/devbox-ready-7B68EE.svg)](https://www.jetify.com/devbox)
 [![LiteLLM](https://img.shields.io/badge/LiteLLM-routing-00B2A9.svg)](https://github.com/BerriAI/litellm)
-[![Tests](https://img.shields.io/badge/tests-517%20passed%2C%201%20skipped-brightgreen.svg)](https://github.com/maatini/fusion)
+[![Tests](https://img.shields.io/badge/tests-534%20passed%2C%207%20skipped-brightgreen.svg)](https://github.com/maatini/fusion)
 [![License MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 ![Fusion Architecture](./fusion.jpg)
@@ -69,7 +69,7 @@ See [PLAN.md](./PLAN.md) for the full vertical-slice implementation roadmap, suc
 
 ## Current Status
 
-- **Slices 0–21 abgeschlossen.** Alle Slices sind end-to-end lauffähig via `devbox run` und durch 517 Tests (1 skipped) mit 69.4% Coverage abgedeckt.
+- **Slices 0–22 abgeschlossen.** End-to-end lauffähig via `devbox run`; **534 Tests** (7 skipped), **~76% Coverage**, CI-Gate `fail_under=65`.
 - **Fusion Core Split (Slice 21):** Schlanker Kern (`src/fusion/core/`) + optionale Advanced-Features (`src/fusion/advanced/`).
   - Core ist auch **ohne Devbox** mit `uv sync --extra core` nutzbar.
   - Details: [docs/CORE_VS_ADVANCED.md](./docs/CORE_VS_ADVANCED.md)

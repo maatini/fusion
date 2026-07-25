@@ -42,7 +42,9 @@ class TestFusionRunTool:
             },
         }
 
-        with patch("fusion.advanced.scripts.mcp_server.run_fusion", new_callable=AsyncMock) as mock_run:
+        with patch(
+            "fusion.advanced.scripts.mcp_server.run_fusion", new_callable=AsyncMock
+        ) as mock_run:
             mock_run.return_value = mock_result
             result = await fusion_run("Explain TCP vs UDP")
 
@@ -55,7 +57,9 @@ class TestFusionRunTool:
     @pytest.mark.asyncio
     async def test_fusion_run_passes_prompt_correctly(self) -> None:
         """Verify the prompt argument is forwarded to run_fusion."""
-        with patch("fusion.advanced.scripts.mcp_server.run_fusion", new_callable=AsyncMock) as mock_run:
+        with patch(
+            "fusion.advanced.scripts.mcp_server.run_fusion", new_callable=AsyncMock
+        ) as mock_run:
             mock_run.return_value = {
                 "final_answer": "ok",
                 "total_cost_usd": 0.0,
@@ -85,7 +89,9 @@ class TestFusionRunDetailedTool:
             "prompt": "test",
         }
 
-        with patch("fusion.advanced.scripts.mcp_server.run_fusion", new_callable=AsyncMock) as mock_run:
+        with patch(
+            "fusion.advanced.scripts.mcp_server.run_fusion", new_callable=AsyncMock
+        ) as mock_run:
             mock_run.return_value = mock_result
             result = await fusion_run_detailed("Complex architecture question")
 

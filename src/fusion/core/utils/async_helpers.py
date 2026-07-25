@@ -3,15 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
-from typing import Any, TypeVar
-
-T = TypeVar("T")
+from collections.abc import Awaitable, Callable, Sequence
 
 
-async def gather_bounded(
-    factory: Callable[[Any], Awaitable[T]],
-    items: list[Any],
+async def gather_bounded[T, U](
+    factory: Callable[[U], Awaitable[T]],
+    items: Sequence[U],
     max_concurrency: int = 3,
 ) -> list[T]:
     """Run async tasks with a concurrency limit via semaphore.
@@ -26,8 +23,8 @@ async def gather_bounded(
     """
     semaphore = asyncio.Semaphore(max_concurrency)
 
-    async def _bounded(item: Any) -> T:
+    async def _bounded(item: U) -> T:
         async with semaphore:
             return await factory(item)
 
-    return await asyncio.gather(*[_bounded(item) for item in items])
+    return list(await asyncio.gather(*[_bounded(item) for item in items]))

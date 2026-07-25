@@ -1,0 +1,21 @@
+# Pre-commit hooks for Fusion — install with: pre-commit install
+# Run all hooks: pre-commit run --all-files
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.10
+    hooks:
+      - id: ruff
+        args: [--fix]
+        types_or: [python, pyi]
+      - id: ruff-format
+        types_or: [python, pyi]
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (src)
+        entry: uv run mypy src/
+        language: system
+        pass_filenames: false
+        types: [python]
+        stages: [pre-push]

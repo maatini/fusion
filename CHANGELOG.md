@@ -4,6 +4,17 @@ All notable changes to the Fusion Workflow project.
 
 ## [Unreleased]
 
+### Slice 22 — Quality Gates (P0): CI, Coverage, Marker, Golden-Set
+
+- **CI:** `.github/workflows/ci.yml` — ruff, format-check, mypy, pytest (`not integration`)
+- **Pre-commit:** `.pre-commit-config.yaml` (ruff + mypy on pre-push)
+- **Coverage-Gate:** `fail_under` 55 → **65** (Ziel weiter 75+)
+- **Pytest-Marker:** `test_integration.py` doppeltes `pytestmark` behoben (`core` + `integration`)
+- **CLI-Tests:** `tests/test_cli.py`, `tests/test_weight_optimize_cli.py` (0%-Scripts/CLI abgedeckt)
+- **Golden Set:** `eval/golden.jsonl` — Legacy-Kategorien auf 5 kanonische normalisiert (29 Einträge; `legacy_category` erhalten)
+- **Golden-Integritätstests:** `tests/test_golden_set.py`
+- **Docs:** Umlaute in `docs/CORE_VS_ADVANCED.md` korrigiert
+
 ### Slice 21 — Fusion Core Split (schlanker Kern + optionale Advanced-Features)
 
 - Trennung: `src/fusion/core/` (Kern, 80% Nutzung) + `src/fusion/advanced/` (MCP, Alerts, Self-Improve, Weights etc.)

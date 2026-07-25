@@ -78,7 +78,7 @@ source = ["src"]
 
 [tool.coverage.report]
 show_missing = true
-fail_under = 55  # Raised after adding unit tests for Slices 5-7. Target 75+ by final.
+fail_under = 65  # Slice 22 / P0: raised from 55; target 75+
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

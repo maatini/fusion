@@ -70,7 +70,9 @@ async def test_single_cheap_uses_default_cheap():
 
 @pytest.mark.asyncio
 async def test_fusion_mode_delegates_to_run_fusion():
-    with patch("fusion.core.scripts.eval_compare.run_fusion", new_callable=AsyncMock) as mock_fusion:
+    with patch(
+        "fusion.core.scripts.eval_compare.run_fusion", new_callable=AsyncMock
+    ) as mock_fusion:
         mock_fusion.return_value = {
             "final_answer": "full answer",
             "total_cost_usd": 0.02,

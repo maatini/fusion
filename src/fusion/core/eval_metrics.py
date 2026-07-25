@@ -67,7 +67,7 @@ def build_extended_metrics(fusion_results: list[dict[str, Any]]) -> dict[str, An
     }
 
 
-def report_to_json_dict(report: Any) -> dict[str, Any]:
+def report_to_json_dict(report: Any) -> dict[str, Any]:  # noqa: ANN401
     """Serialize EvalReport + extended metrics to a JSON-safe dict."""
     extended = build_extended_metrics([r.fusion_result for r in report.results])
     return {

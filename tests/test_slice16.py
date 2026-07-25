@@ -217,7 +217,9 @@ class TestRunAnalysis:
         with (
             patch("fusion.advanced.scripts.self_refine.load_runs", return_value=runs),
             patch("fusion.advanced.scripts.self_refine.load_feedback", return_value=[]),
-            patch("fusion.advanced.scripts.self_refine.call_model", new_callable=AsyncMock) as mock_call,
+            patch(
+                "fusion.advanced.scripts.self_refine.call_model", new_callable=AsyncMock
+            ) as mock_call,
         ):
             mock_call.return_value = {
                 "content": mock_response,
@@ -260,7 +262,9 @@ class TestRunAnalysis:
         with (
             patch("fusion.advanced.scripts.self_refine.load_runs", return_value=runs),
             patch("fusion.advanced.scripts.self_refine.load_feedback", return_value=[]),
-            patch("fusion.advanced.scripts.self_refine.call_model", new_callable=AsyncMock) as mock_call,
+            patch(
+                "fusion.advanced.scripts.self_refine.call_model", new_callable=AsyncMock
+            ) as mock_call,
         ):
             mock_call.return_value = {
                 "content": "",
